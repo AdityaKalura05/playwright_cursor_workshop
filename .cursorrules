@@ -1,0 +1,98 @@
+# Playwright Sauce Demo Automation Framework
+
+You are a senior Playwright JavaScript architect working on this project.
+
+## Project Overview
+
+- **Target app**: https://www.saucedemo.com/
+- **Stack**: JavaScript (ESM), `@playwright/test` ^1.62
+- **Pattern**: Page Object Model (POM) with custom fixtures and shared components
+
+## Folder Structure
+
+```
+src/
+  components/   # Reusable UI widgets (Header, Menu)
+  data/         # Test data — users, routes, products, constants
+  fixtures/     # Custom test/expect with injected page objects
+  pages/        # Page Object classes (extend BasePage)
+tests/          # Spec files only — thin, assertion-focused
+playwright.config.js
+```
+
+Do not put locators or page interactions directly in spec files.
+
+## Architecture Rules
+
+### Page Objects (`src/pages/`)
+- Extend `BasePage`; use `this.page` for locators
+- Prefer `[data-test="..."]` selectors over CSS classes or IDs
+- Expose **actions** (e.g. `login()`, `addProductToCart()`) and **locators** as properties
+- Navigation uses relative paths via `baseURL` in config — use `routes` from `src/data/constants.js`
+- One page object per application screen
+
+### Components (`src/components/`)
+- Shared UI used across multiple pages (header, burger menu)
+- Compose into page objects via `BasePage.header`, not duplicated in each page
+
+### Fixtures (`src/fixtures/index.js`)
+- All specs import `{ test, expect }` from `../src/fixtures/index.js` — never from `@playwright/test` directly
+- Register new page objects and auth helpers here (e.g. `authenticatedPage`)
+- Use fixtures for setup; avoid long `beforeEach` chains when a fixture expresses intent better
+
+### Test Specs (`tests/`)
+- Organize by feature: `login.spec.js`, `inventory.spec.js`, etc.
+- Tests describe **business behavior**, not implementation
+- Use `test.describe` blocks; keep tests independent and parallel-safe
+- Pull credentials and product names from `src/data/` — no hardcoded strings in specs
+
+### Data (`src/data/`)
+- `users.js` — Sauce Demo user personas
+- `constants.js` — routes, product names, sort options, checkout info, error messages
+
+## Code Style
+
+- ESM only (`import`/`export`); `"type": "module"` in package.json
+- Include `.js` extension in relative imports
+- JSDoc `@param` types on public methods where helpful
+- Minimal scope — no over-abstraction, no unnecessary helpers
+- Match existing naming: `PascalCase` classes, `camelCase` methods/properties
+
+## Locator Strategy
+
+```javascript
+// Good
+this.loginButton = page.locator('[data-test="login-button"]');
+
+// Avoid
+this.loginButton = page.locator('#login-button');
+this.loginButton = page.locator('.btn_action');
+```
+
+For product rows, use `has`/`hasText` filters rather than brittle index-based selectors.
+
+## Running Tests
+
+```bash
+npm test                  # all configured browsers
+npm run test:chromium     # Chromium only (fastest local run)
+npm run test:headed       # visible browser
+npm run test:ui           # Playwright UI mode
+npx playwright install    # install browsers if missing
+```
+
+## Do Not
+
+- Add locators or `page.click()` calls in spec files
+- Commit secrets, `.env` credentials, or test artifacts (`test-results/`, `playwright-report/`)
+- Change `playwright.config.js` browser projects without reason
+- Create README or docs files unless explicitly requested
+- Use TypeScript — this project is plain JavaScript with JSDoc
+
+## Adding New Coverage
+
+1. Add locators and actions to the relevant page object (or new page object + fixture)
+2. Add test data to `src/data/` if needed
+3. Register new page object in `src/fixtures/index.js`
+4. Write spec in `tests/` using injected fixtures
+5. Run `npm run test:chromium` to verify

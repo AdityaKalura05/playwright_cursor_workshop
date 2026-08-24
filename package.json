@@ -1,0 +1,25 @@
+{
+  "name": "playwright_cursor_workshop",
+  "version": "1.0.0",
+  "description": "Playwright UI automation framework for Sauce Demo",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test --project=chromium",
+    "test:headless": "playwright test --project=chromium --headless",
+    "test:login": "playwright test tests/login.spec.js --project=chromium",
+    "test:login:headed": "playwright test tests/login.spec.js --project=chromium --headed",
+    "test:headed": "playwright test --project=chromium --headed",
+    "test:ci": "playwright test tests/login.spec.js --project=chromium",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --debug",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "devDependencies": {
+    "@playwright/test": "^1.62.1",
+    "@types/node": "^26.2.0"
+  }
+}
